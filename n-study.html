@@ -100,7 +100,7 @@ html{-webkit-text-size-adjust:100%}
 <script>
 let D=/*__DATA__*/null;
 const ENC="/assets/data/n-study.json";
-const KEY='interview-study-v1';
+const KEY='study-study-v1';
 const DAY=86400000, STEP=[0,1,3,7,14,30];
 let S={c:{},b:{},a:{},n:{},d:{},cfg:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -356,7 +356,7 @@ function vMap(m){
 
 function vBlocks(m){
   const done=D.blocks.filter(b=>S.b[b.id]).length;
-  m.append($(`<p>면접에서 "확인하지 못했다"고 답하게 되는 지점입니다. 직접 확인하면 지웁니다. ${done}/${D.blocks.length}</p>`));
+  m.append($(`<p>"확인하지 못했다"고 답하게 되는 지점입니다. 직접 확인하면 지웁니다. ${done}/${D.blocks.length}</p>`));
   let deck='';const t=$(`<table><tbody></tbody></table>`);
   D.blocks.forEach(b=>{if(b.deck!==deck){deck=b.deck;t.lastChild.append($(`<tr><th colspan="2">${esc(deck)}</th></tr>`))}
     const tr=$(`<tr><td style="width:32px"></td><td>${b.cells.map((c,i)=>i?`<div class="small">${esc(c)}</div>`:`<b>${esc(c)}</b>`).join('')}</td></tr>`);
@@ -388,7 +388,7 @@ const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function openEnc(pw){
   const msg=document.getElementById('lockmsg');
   const res=await fetch(ENC,{cache:'no-cache'});if(!res.ok)throw new Error('데이터를 불러오지 못했다 (HTTP '+res.status+')');
-  const data=await res.json();let key=null;const KK='interview-study-key';
+  const data=await res.json();let key=null;const KK='study-key';
   if(pw==null){let k=null;try{k=JSON.parse(localStorage.getItem(KK)||'null')}catch(e){}
     if(!k||k.salt!==data.salt)return false;
     key=await crypto.subtle.importKey('raw',b64d(k.key),{name:'AES-GCM'},false,['decrypt']);
