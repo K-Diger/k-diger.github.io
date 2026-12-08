@@ -46,6 +46,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 .small{font-size:13px;color:var(--mute)}
 ul{padding-left:20px}li{margin:6px 0}
 main.wide{max-width:1320px}
+.pk h3{font-size:16px;margin:18px 0 6px}.pk p{margin:6px 0}.pk code{font-size:13px;background:var(--line);padding:0 4px;border-radius:4px}.pk .tw{overflow-x:auto;margin:8px 0}.pk table{min-width:480px}.pk th{white-space:nowrap}
 .kw span{display:inline-block;border:1px solid var(--line);border-radius:14px;padding:2px 11px;margin:4px 5px 0 0;font-size:15px;font-weight:600}
 .path{font-size:13px;color:var(--mid);margin-top:6px}
 pre.tree{font:13px/1.6 inherit;white-space:pre-wrap;margin:6px 0;color:var(--mute)}
@@ -110,8 +111,8 @@ const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();re
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const today=()=>Math.floor(Date.now()/DAY);
 const st=id=>S.c[id]||{box:0,due:0,n:0};
-const tabs=[['오늘','today'],['대본','decks'],['지도','map'],['자료','src'],['진도','stats']];
-const H0=decodeURIComponent((location.hash||'#today').slice(1)).split(':');let tab=H0[0], F={deck:'',q:'',area:'',only:'',node:H0[1]||'',seq:-1,co:'',role:'',trunk:'',sub:'',skim:false};if(H0[2]==='flat')setTimeout(()=>{mapView.flat=true;render()},0);
+const tabs=[['오늘','today'],['대본','decks'],['선택지','pick'],['지도','map'],['자료','src'],['진도','stats']];
+const H0=decodeURIComponent((location.hash||'#today').slice(1)).split(':');let tab=H0[0], F={pk:-1,deck:'',q:'',area:'',only:'',node:H0[1]||'',seq:-1,co:'',role:'',trunk:'',sub:'',skim:false};if(H0[2]==='flat')setTimeout(()=>{mapView.flat=true;render()},0);
 
 function nav(){const n=document.getElementById('nav');n.innerHTML='';tabs.forEach(([l,k])=>{const b=$(`<button class="${k===tab?'on':''}">${l}</button>`);b.onclick=()=>{tab=k;F.sub='';render()};n.append(b)})}
 function rate(id,g){const s=st(id);const t0=today();const dd=S.d[t0]=S.d[t0]||{r:0,n:0};if(S.c[id])dd.r++;else dd.n++;s.n++;s.box=g===0?1:Math.min(5,Math.max(1,s.box)+(g===2?1:0));s.due=today()+(g===0?1:STEP[s.box]);s.last=today();S.c[id]=s;save()}
@@ -200,6 +201,38 @@ function vDecks(m){
     const it=$(`<div class="it"><span class="tag ${cls}">${s.n?'상자 '+s.box:'새것'}</span> ${c.path?`<span class="small">${esc(c.path.split('. ')[0])}</span> `:''}${esc(c.q)}</div>`);
     it.onclick=()=>{it.replaceWith(cardView(c))};box.append(it)});
   m.append(box);
+}
+
+const md=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+function vPick(m){
+  const P=D.pick||[];
+  if(F.pk<0||F.pk>=P.length){
+    m.append($(`<p class="small">프로젝트마다 한 것, 왜, 다른 선택지, 그 선택지로 풀었다면 어떻게 했을지를 정리했습니다. 프로젝트를 고르면 본문과 점검 문답이 나옵니다. 점검 문답은 오늘 탭의 하루 분량에 섞이지 않습니다.</p>`));
+    const box=$(`<div class="list"></div>`);
+    P.forEach((s,i)=>{const ids=(s.parts.find(p=>p.h==='점검')||{qa:[]}).qa;const done=ids.filter(id=>S.c[id]&&S.c[id].box>=3).length;
+      const it=$(`<div class="it"><span class="tag ${done===ids.length&&ids.length?'ok':done?'mid':''}">${done}/${ids.length}</span> ${esc(s.title)}</div>`);it.onclick=()=>{F.pk=i;F.seq=-1;render();window.scrollTo(0,0)};box.append(it)});
+    m.append(box);
+    const all=$(`<button class="b p">점검 문답 전부 순서대로 풀기</button>`);all.onclick=()=>{F.pk=P.length;F.seq=0;render()};m.append($(`<div class="row"></div>`));m.lastChild.append(all);
+    if(F.pk===P.length&&F.seq>=0){const L=D.pickCards||[];m.innerHTML='';
+      if(F.seq>=L.length){F.pk=-1;F.seq=-1;m.append($(`<p>끝까지 풀었습니다.</p>`));const b=$(`<button class="b">목록으로</button>`);b.onclick=()=>render();m.append(b);return}
+      const stop=$(`<button class="b">목록으로</button>`);stop.onclick=()=>{F.pk=-1;F.seq=-1;render()};
+      const skip=$(`<button class="b">건너뛰기</button>`);skip.onclick=()=>{F.seq++;render()};
+      const r=$(`<div class="row"><span class="small">${F.seq+1} / ${L.length}</span></div>`);r.append(skip,stop);m.append(r);
+      m.append(cardView(L[F.seq],()=>{F.seq++;render()},true))}
+    return;
+  }
+  const s=P[F.pk];const w=$(`<div class="pk"></div>`);
+  const navr=()=>{const r=$(`<div class="row"></div>`);const back=$(`<button class="b">목록</button>`);back.onclick=()=>{F.pk=-1;render()};r.append(back);
+    if(F.pk>0){const b=$(`<button class="b">이전</button>`);b.onclick=()=>{F.pk--;render();window.scrollTo(0,0)};r.append(b)}
+    if(F.pk<P.length-1){const b=$(`<button class="b">다음</button>`);b.onclick=()=>{F.pk++;render();window.scrollTo(0,0)};r.append(b)}return r};
+  w.append(navr(),$(`<h2>${esc(s.title)}</h2>`));
+  s.parts.forEach(pt=>{
+    w.append($(`<h3>${esc(pt.h)}</h3>`));
+    pt.b.forEach(b=>{if(b.t==='p')w.append($(`<p>${md(b.x)}</p>`));
+      else{const t=$(`<div class="tw"><table></table></div>`);b.rows.forEach((r,i)=>t.firstChild.append($(`<tr>${r.map(c=>i?`<td>${md(c)}</td>`:`<th>${md(c)}</th>`).join('')}</tr>`)));w.append(t)}});
+    if(pt.qa)pt.qa.forEach(id=>{const c=byId[id];const st0=st(id);const it=$(`<div class="it" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><span class="tag ${st0.n?(st0.box>=3?'ok':st0.box===1?'bad':'mid'):''}">${st0.n?'상자 '+st0.box:'새것'}</span> ${esc(c.q)}</div>`);it.onclick=()=>it.replaceWith(cardView(c));w.append(it)});
+  });
+  w.append(navr());m.append(w);
 }
 
 function vSrc(m){
@@ -382,8 +415,8 @@ let lastTab='';
 function subTabs(m,opts){const cur=opts.find(o=>o[1]===F.sub)?F.sub:opts[0][1];const seg=$(`<div class="seg"></div>`);opts.forEach(([l,k])=>{const b=$(`<button class="${k===cur?'on':''}">${l}</button>`);b.onclick=()=>{F.sub=k;render()};seg.append(b)});m.append(seg);return opts.find(o=>o[1]===cur)[2]}
 function vMapTab(m){subTabs(m,[['개념 지도','map',vMap],['원자 표','atoms',vAtoms]])(m)}
 function vSrcTab(m){subTabs(m,[['세미나와 참고 문서','src',vSrc],['막힌 곳','blocks',vBlocks]])(m)}
-function render(){if(!D)return;cancelAnimationFrame(mapRaf);keyHandler=null;if(!({today:1,decks:1,map:1,src:1,stats:1})[tab])tab='today';nav();const m=document.getElementById('main');m.className=tab==='map'&&F.sub!=='atoms'?'wide':'';m.innerHTML='';({today:vToday,decks:vDecks,src:vSrcTab,map:vMapTab,stats:vStats})[tab](m);if(tab!==lastTab){window.scrollTo(0,0);lastTab=tab}}
-function start(d){D=d;byId=Object.fromEntries(D.cards.map(c=>[c.id,c]));S.d=S.d||{};S.cfg=S.cfg||{};document.getElementById('lock').hidden=true;document.getElementById('hdr').hidden=false;render()}
+function render(){if(!D)return;cancelAnimationFrame(mapRaf);keyHandler=null;if(!({today:1,decks:1,pick:1,map:1,src:1,stats:1})[tab])tab='today';nav();const m=document.getElementById('main');m.className=tab==='map'&&F.sub!=='atoms'?'wide':'';m.innerHTML='';({today:vToday,decks:vDecks,pick:vPick,src:vSrcTab,map:vMapTab,stats:vStats})[tab](m);if(tab!==lastTab){window.scrollTo(0,0);lastTab=tab}}
+function start(d){D=d;byId=Object.fromEntries(D.cards.concat(D.pickCards||[]).map(c=>[c.id,c]));S.d=S.d||{};S.cfg=S.cfg||{};document.getElementById('lock').hidden=true;document.getElementById('hdr').hidden=false;render()}
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function openEnc(pw){
   const msg=document.getElementById('lockmsg');
