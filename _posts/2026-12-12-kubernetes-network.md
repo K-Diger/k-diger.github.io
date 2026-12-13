@@ -1,7 +1,7 @@
 ---
 
 title: "쿠버네티스 네트워킹"
-date: 2027-12-12
+date: 2026-12-12
 categories: [Kubernetes]
 tags: [Kubernetes]
 layout: post

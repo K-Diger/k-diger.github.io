@@ -1,7 +1,7 @@
 ---
 
 title: "쿠버네티스를 받치는 기술"
-date: 2027-12-12
+date: 2026-12-12
 categories: [Kubernetes]
 tags: [Kubernetes]
 layout: post
